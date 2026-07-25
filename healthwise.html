@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthWise — Student Health Compass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---- Optional: real Alstoria font ----
+     Alstoria is a personal-use display font, not distributed on a public
+     font CDN, so it can't be linked directly the way Google Fonts can.
+     If you own/downloaded it, drop the file next to this HTML file and
+     uncomment the block below — the page already falls back gracefully
+     to Abril Fatface (a similarly bold vintage-style display serif)
+     everywhere @font-face isn't available.
+
+  @font-face{
+    font-family:'Alstoria';
+    src: url('./Alstoria.ttf') format('truetype');
+    font-display: swap;
+  }
+  */
+
+  :root{
+    /* ---- warm blue palette ---- */
+    --paper: #F5F8FA;        /* soft warm-tinted white background */
+    --paper-warm: #ECF2F6;   /* slightly deeper panel background */
+    --ink: #1E2B3A;          /* deep warm navy text */
+    --ink-soft: #4C5E70;     /* secondary/muted text */
+    --blue: #3E6E91;         /* primary — "harbor blue" */
+    --blue-deep: #2B5470;
+    --blue-pale: #DCEAF2;    /* pale blue for icon backdrops */
+    --sky: #6FA9C7;          /* secondary blue accent — peer stories */
+    --sky-deep: #3E7C99;
+    --amber: #E8A33D;        /* warm contrast accent for CTAs */
+    --amber-deep: #C97F1F;
+    --blush: #F2A6A0;        /* warm accent for avatars/highlights */
+    --line: rgba(30,43,58,0.12);
+    --card: #FFFFFF;
+    --shadow: 0 1px 2px rgba(30,43,58,0.05), 0 8px 24px rgba(30,43,58,0.07);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;} }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Karla', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h2, h3, .display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+    margin:0;
+  }
+  /* Alstoria is reserved for the wordmark + hero headline only —
+     it's a decorative display face, so it stays out of body copy. */
+  .brand-font{ font-family:'Alstoria','Abril Fatface', serif; font-weight:400; }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--blue-deep);
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .eyebrow::before{ content:""; width:16px; height:1px; background:var(--blue-deep); display:inline-block; }
+
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  :focus-visible{
+    outline: 2.5px solid var(--amber-deep);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  .icon-svg{ width:22px; height:22px; display:block; }
+  .icon-svg *{ vector-effect:non-scaling-stroke; }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(245,248,250,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{ display:flex; align-items:center; justify-content:space-between; height:76px; }
+  .logo{ display:flex; align-items:center; gap:10px; }
+  .logo-mark{
+    width:30px; height:30px; border-radius:50%;
+    background: radial-gradient(circle at 32% 30%, #fff, var(--sky) 45%, var(--blue) 100%);
+    box-shadow: 0 0 0 4px rgba(62,110,145,0.14);
+    flex-shrink:0;
+  }
+  .logo-text{ line-height:1.05; }
+  .logo-text .name{ font-family:'Alstoria','Abril Fatface', serif; font-size:1.4rem; }
+  .logo-text .tagline{ font-family:'IBM Plex Mono', monospace; font-size:0.6rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-soft); }
+
+  .nav-links{ display:flex; gap:26px; align-items:center; font-size:0.95rem; font-weight:600; }
+  .nav-links a{
+    text-decoration:none; color:var(--ink-soft);
+    padding:6px 2px; border-bottom:2px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  .nav-links a:hover{ color:var(--blue-deep); border-color:var(--blue); }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 18px; border-radius:100px;
+    font-weight:700; font-size:0.9rem;
+    text-decoration:none; border:none; cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); }
+  .btn-support{ background:var(--amber); color:#2B1B04; box-shadow:0 4px 14px rgba(232,163,61,0.35); }
+  .btn-primary{ background:var(--blue); color:#fff; box-shadow:0 4px 14px rgba(62,110,145,0.32); }
+  .btn-ghost{ background:transparent; color:var(--blue-deep); border:1.5px solid var(--blue); }
+
+  @media (max-width: 860px){ .nav-links a.section-link{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding:76px 0 40px; position:relative; overflow:hidden; }
+  .hero-grain{
+    position:absolute; inset:0; z-index:-1; opacity:0.6;
+    background:
+      radial-gradient(600px 300px at 85% -10%, rgba(111,169,199,0.24), transparent 60%),
+      radial-gradient(500px 260px at 8% 10%, rgba(62,110,145,0.16), transparent 60%);
+  }
+  .hero-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:start; }
+  @media (max-width:900px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  .hero h1{
+    font-family:'Alstoria','Abril Fatface', serif; font-weight:400;
+    font-size:clamp(2.3rem, 4.6vw, 3.6rem); line-height:1.14; margin:16px 0 20px;
+  }
+  .hero h1 em{ font-style:normal; color:var(--blue-deep); }
+  .hero p.lead{ font-size:1.12rem; color:var(--ink-soft); max-width:46ch; margin-bottom:28px; font-family:'Karla',sans-serif; }
+
+  .checkin{ background:var(--card); border:1px solid var(--line); border-radius:20px; padding:26px 26px 22px; box-shadow:var(--shadow); }
+  .checkin h3{ font-size:1.1rem; margin-bottom:4px; }
+  .checkin .sub{ font-size:0.88rem; color:var(--ink-soft); margin-bottom:16px; }
+  .mood-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .mood-btn{
+    border:1.5px solid var(--line); background:var(--paper-warm);
+    padding:9px 14px; border-radius:100px; font-size:0.88rem; font-weight:600;
+    cursor:pointer; transition:all .15s ease; color:var(--ink);
+  }
+  .mood-btn:hover{ border-color:var(--blue); background:#fff; }
+  .mood-btn.active{ background:var(--blue); border-color:var(--blue); color:#fff; }
+  .mood-result{ display:none; background:var(--paper-warm); border-radius:14px; padding:16px 18px; font-size:0.92rem; border-left:3px solid var(--amber); }
+  .mood-result.show{ display:block; animation:fadein .35s ease; }
+  .mood-result a{ font-weight:700; color:var(--blue-deep); text-decoration:underline; text-underline-offset:2px; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  .trust-row{ display:flex; gap:22px; margin-top:30px; flex-wrap:wrap; }
+  .trust-item{ font-size:0.82rem; color:var(--ink-soft); display:flex; align-items:center; gap:8px; }
+  .trust-dot{ width:6px; height:6px; border-radius:50%; background:var(--blue); }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{ padding:88px 0; }
+  section.alt{ background:var(--paper-warm); }
+  .section-head{ max-width:640px; margin-bottom:44px; }
+  .section-head h2{ font-size:clamp(1.7rem,3vw,2.3rem); margin-top:10px; }
+  .section-head p{ color:var(--ink-soft); margin-top:12px; font-size:1.02rem; }
+
+  /* ---------- CONDITIONS ---------- */
+  .cond-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media (max-width:900px){ .cond-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:600px){ .cond-grid{ grid-template-columns:1fr; } }
+
+  .cond-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; cursor:pointer; box-shadow:var(--shadow); transition:border-color .15s ease; }
+  .cond-card:hover{ border-color:var(--blue); }
+  .cond-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .cond-icon{ width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; }
+  .cond-icon .dot{ position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:var(--amber); }
+  .cond-card h4{ font-family:'Fraunces', serif; font-size:1.12rem; font-weight:600; margin:14px 0 4px; }
+  .cond-card .tag{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.08em; }
+  .cond-card .oneline{ font-size:0.92rem; color:var(--ink-soft); margin-top:8px; }
+  .cond-plus{ width:26px; height:26px; border-radius:50%; border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1rem; color:var(--ink-soft); transition:transform .2s ease, background .2s ease; flex-shrink:0; }
+  .cond-card.open .cond-plus{ transform:rotate(45deg); background:var(--blue); color:#fff; border-color:var(--blue); }
+  .cond-body{ max-height:0; overflow:hidden; transition:max-height .3s ease; font-size:0.9rem; color:var(--ink-soft); }
+  .cond-card.open .cond-body{ max-height:400px; margin-top:14px; }
+  .cond-body-inner{ border-top:1px solid var(--line); padding-top:14px; }
+  .cond-body-inner strong{ color:var(--ink); }
+  .cond-body-inner .nudge{ margin-top:10px; font-size:0.83rem; background:rgba(62,110,145,0.09); padding:8px 10px; border-radius:8px; color:var(--blue-deep); font-weight:600; }
+
+  /* ---------- STORIES ---------- */
+  .story-filters{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
+  .filter-btn{ border:1.5px solid var(--line); background:#fff; padding:8px 15px; border-radius:100px; font-size:0.85rem; font-weight:600; cursor:pointer; color:var(--ink-soft); }
+  .filter-btn.active{ background:var(--sky); border-color:var(--sky); color:#fff; }
+
+  .story-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .story-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:600px){ .story-grid{ grid-template-columns:1fr; } }
+
+  .story-card{ background:var(--card); border-radius:18px; padding:24px; border:1px solid var(--line); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:14px; }
+  .story-quote-mark{ font-family:'Fraunces', serif; font-size:2.4rem; color:var(--blush); line-height:0.5; }
+  .story-text{ font-size:0.96rem; font-style:italic; color:var(--ink); flex-grow:1; }
+  .story-meta{ display:flex; align-items:center; gap:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .story-avatar{ width:34px; height:34px; border-radius:50%; flex-shrink:0; }
+  .story-name{ font-size:0.85rem; font-weight:700; }
+  .story-tag{ font-family:'IBM Plex Mono', monospace; font-size:0.68rem; color:var(--sky-deep); text-transform:uppercase; }
+
+  .story-note{ margin-top:26px; font-size:0.82rem; color:var(--ink-soft); background:var(--paper); border:1px dashed var(--line); border-radius:12px; padding:12px 16px; }
+
+  /* ---------- RESOURCES ---------- */
+  .res-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+  @media (max-width:800px){ .res-grid{ grid-template-columns:1fr; } }
+  .res-card{ background:var(--card); border-radius:18px; padding:26px; border:1px solid var(--line); box-shadow:var(--shadow); }
+  .res-card.crisis{ border:1.5px solid var(--amber); background:#FFFBF3; }
+  .res-card h4{ font-family:'Fraunces', serif; font-size:1.15rem; margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+  .res-line{ display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:0.92rem; }
+  .res-line:first-of-type{ border-top:none; }
+  .res-line .who{ font-weight:700; }
+  .res-line .how{ color:var(--blue-deep); font-family:'IBM Plex Mono', monospace; font-size:0.82rem; text-align:right; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ background:var(--ink); color:#E7EDF2; padding:56px 0 32px; }
+  footer .foot-grid{ display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:32px; }
+  @media (max-width:700px){ footer .foot-grid{ grid-template-columns:1fr; } }
+  footer .logo-text .name{ color:#fff; }
+  footer .logo-text .tagline{ color:#9FB2C4; }
+  footer h5{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:#9FB2C4; margin-bottom:14px; }
+  footer a{ text-decoration:none; color:#DCE5EC; display:block; margin-bottom:8px; font-size:0.92rem; }
+  footer a:hover{ color:var(--amber); }
+  .foot-disclaimer{ font-size:0.8rem; color:#9FB2C4; margin-top:36px; border-top:1px solid rgba(255,255,255,0.12); padding-top:20px; max-width:70ch; }
+
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .5s ease, transform .5s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo">
+      <span class="logo-mark"></span>
+      <div class="logo-text"><div class="name">HealthWise</div><div class="tagline">Student Health Compass</div></div>
+    </div>
+    <div class="nav-links">
+      <a href="#conditions" class="section-link">Conditions</a>
+      <a href="#stories" class="section-link">Stories</a>
+      <a href="#resources" class="section-link">Resources</a>
+      <a href="#crisis" class="btn btn-support">Get support now</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-grain"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">for students, by students</div>
+      <h1>Whatever's going on with your body or your head — <em>you're not the only one up right now.</em></h1>
+      <p class="lead">HealthWise is your compass: understand what you're dealing with, hear from students who've been there, and find real people who can help — no appointment or explaining-yourself required.</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <a href="#conditions" class="btn btn-primary">Look up a condition →</a>
+        <a href="#stories" class="btn btn-ghost">Read peer stories</a>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item"><span class="trust-dot"></span>Written with health educators</div>
+        <div class="trust-item"><span class="trust-dot"></span>Anonymous by default</div>
+        <div class="trust-item"><span class="trust-dot"></span>Always free</div>
+      </div>
+    </div>
+
+    <div class="checkin">
+      <h3>How are you doing, right now?</h3>
+      <div class="sub">Pick whatever's closest — we'll point you somewhere useful.</div>
+      <div class="mood-row" id="moodRow">
+        <button class="mood-btn" data-mood="overwhelmed">Overwhelmed</button>
+        <button class="mood-btn" data-mood="curious">Just curious</button>
+        <button class="mood-btn" data-mood="alone">Feeling alone</button>
+        <button class="mood-btn" data-mood="worried">Worried about someone else</button>
+      </div>
+      <div class="mood-result" id="moodResult"></div>
+    </div>
+  </div>
+</section>
+
+<section id="conditions">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">condition library</div>
+      <h2>Plain-language info, not a diagnosis</h2>
+      <p>Tap any card to see what it can actually feel like day-to-day. This is a starting point for understanding — not a substitute for a doctor, counselor, or school nurse.</p>
+    </div>
+    <div class="cond-grid" id="condGrid"></div>
+  </div>
+</section>
+
+<section id="stories" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">peer stories</div>
+      <h2>You're allowed to feel however you feel about this</h2>
+      <p>Composite stories written to reflect what students commonly go through — shared so you don't have to feel like the only one.</p>
+    </div>
+    <div class="story-filters" id="storyFilters"></div>
+    <div class="story-grid" id="storyGrid"></div>
+    <div class="story-note">These stories are illustrative composites written for HealthWise, not verbatim accounts from real individuals — they're here to reflect common experiences, not to replace a real person's story. Want to share your own? <a href="mailto:stories@healthwise.example" style="text-decoration:underline; font-weight:700; color:var(--ink);">Send it our way</a> and we'll ask before anything is posted.</div>
+  </div>
+</section>
+
+<section id="resources">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">resources</div>
+      <h2>Real people you can talk to today</h2>
+      <p>Every line below is staffed by trained people, free to contact, and used by students reaching out.</p>
+    </div>
+    <div class="res-grid">
+      <div class="res-card crisis" id="crisis">
+        <h4 id="icon-crisis">If things feel urgent</h4>
+        <div class="res-line"><span class="who">988 Suicide &amp; Crisis Lifeline</span><span class="how">Call or text 988</span></div>
+        <div class="res-line"><span class="who">Crisis Text Line</span><span class="how">Text HOME to 741741</span></div>
+        <div class="res-line"><span class="who">The Trevor Project (LGBTQ+ youth)</span><span class="how">Call 866-488-7386</span></div>
+        <div class="res-line"><span class="who">Emergency</span><span class="how">Call 911</span></div>
+      </div>
+      <div class="res-card">
+        <h4 id="icon-eating">Eating &amp; body image</h4>
+        <div class="res-line"><span class="who">National Alliance for Eating Disorders</span><span class="how">866-662-1235</span></div>
+        <div class="res-line"><span class="who">Helpline hours</span><span class="how">Mon–Fri, 9am–7pm ET</span></div>
+        <div class="res-line"><span class="who">Not urgent-crisis staffed</span><span class="how">use 988 after hours</span></div>
+      </div>
+      <div class="res-card">
+        <h4 id="icon-school">At school</h4>
+        <div class="res-line"><span class="who">School counselor or nurse</span><span class="how">free, on-site</span></div>
+        <div class="res-line"><span class="who">504 / IEP accommodations</span><span class="how">ask a counselor</span></div>
+        <div class="res-line"><span class="who">Trusted teacher or coach</span><span class="how">start small</span></div>
+      </div>
+      <div class="res-card">
+        <h4 id="icon-talk">Telling an adult</h4>
+        <div class="res-line"><span class="who">Don't know how to start?</span><span class="how">try a text first</span></div>
+        <div class="res-line"><span class="who">Worried they'll overreact</span><span class="how">bring a resource card</span></div>
+        <div class="res-line"><span class="who">No adult feels safe</span><span class="how">a hotline still can help</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="logo" style="margin-bottom:12px;">
+        <span class="logo-mark"></span>
+        <div class="logo-text"><div class="name">HealthWise</div><div class="tagline">Student Health Compass</div></div>
+      </div>
+      <p style="color:#9FB2C4; font-size:0.9rem; max-width:38ch;">A student-facing platform for health info, peer stories, and support — built so no one has to figure this out alone.</p>
+    </div>
+    <div>
+      <h5>Explore</h5>
+      <a href="#conditions">Conditions</a>
+      <a href="#stories">Stories</a>
+      <a href="#resources">Resources</a>
+    </div>
+    <div>
+      <h5>Support</h5>
+      <a href="#crisis">Crisis lines</a>
+      <a href="mailto:stories@healthwise.example">Share a story</a>
+      <a href="mailto:hello@healthwise.example">Contact us</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="foot-disclaimer">HealthWise provides general health education and peer support — it does not diagnose, treat, or replace a licensed doctor, therapist, or counselor. If you're in immediate danger, call 911 or your local emergency number.</p>
+  </div>
+</footer>
+
+<script>
+// ---------- Cute medical icon set (inline SVG, rounded stroke) ----------
+const icons = {
+  brainwave: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26c4-10 8-10 10 0s6 10 10 0 6-10 10 0 4 6 6 4"/><circle cx="40" cy="14" r="2" fill="currentColor" stroke="none"/></svg>`,
+  raincloud: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24a8 8 0 0 1 15-4 7 7 0 0 1 7 7 6 6 0 0 1-2 12H14a8 8 0 0 1-2-15z"/><path d="M16 38l-2 5M24 38l-2 5M32 38l-2 5"/></svg>`,
+  pinwheel: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 24V8a8 8 0 0 1 8 8c0 4-4 8-8 8z"/><path d="M24 24 8 24a8 8 0 0 1 8-8c4 0 8 4 8 8z"/><path d="M24 24v16a8 8 0 0 1-8-8c0-4 4-8 8-8z"/><path d="M24 24h16a8 8 0 0 1-8 8c-4 0-8-4-8-8z"/><circle cx="24" cy="24" r="2.5" fill="currentColor" stroke="none"/></svg>`,
+  bowlheart: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h32a16 16 0 0 1-32 0z"/><path d="M24 14c1.6-2 5-2.2 6 .4 1 2.4-1.4 4.3-6 7.6-4.6-3.3-7-5.2-6-7.6 1-2.6 4.4-2.4 6-.4z"/></svg>`,
+  lungs: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v14"/><path d="M24 22c-2-4-6-4-9-2-4 3-6 9-4 15 1.5 4.5 6 4 7-1l2-9"/><path d="M24 22c2-4 6-4 9-2 4 3 6 9 4 15-1.5 4.5-6 4-7-1l-2-9"/></svg>`,
+  droplet: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6c8 10 12 17 12 23a12 12 0 0 1-24 0c0-6 4-13 12-23z"/><path d="M18 30c0 3 2 5 5 5" /></svg>`,
+  bolt: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6c-5 4-9 12-9 18a16 16 0 0 0 32 0c0-4-2-9-5-12"/><path d="M26 16l-6 8h6l-4 8"/></svg>`,
+  moonzzz: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 8a16 16 0 1 0 12 24 12 12 0 0 1-12-24z"/><path d="M34 12h6m-6 0 6-4m-6 4 6 4" stroke-width="2.5"/></svg>`,
+  bandaid: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="17" width="30" height="14" rx="7" transform="rotate(45 24 24)"/><path d="M20 20l8 8" stroke-width="2.5" stroke-dasharray="1 4"/></svg>`,
+  sparkbrain: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a8 8 0 0 0-6 13 7 7 0 0 0 2 13 8 8 0 0 0 14-2V12a6 6 0 0 0-10-4z"/><path d="M31 14l3-3m-2 8h4m-4 6l3 3" stroke-width="2.5"/></svg>`,
+  stethoscope: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6v10a8 8 0 0 0 16 0V6"/><path d="M18 26v4a10 10 0 0 0 20 0v-3"/><circle cx="38" cy="20" r="4"/></svg>`,
+  chat: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h32v18H20l-8 7v-7H8z"/><circle cx="17" cy="21" r="1.5" fill="currentColor" stroke="none"/><circle cx="24" cy="21" r="1.5" fill="currentColor" stroke="none"/><circle cx="31" cy="21" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+  book: `<svg class="icon-svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12c-4-3-10-4-16-3v25c6-1 12 0 16 3 4-3 10-4 16-3V9c-6-1-12 0-16 3z"/><path d="M24 12v25"/></svg>`,
+};
+function iconHTML(key, bg){
+  return `<div class="cond-icon" style="background:${bg}; color:var(--blue-deep);">${icons[key]}<span class="dot"></span></div>`;
+}
+
+// ---------- Mood check-in ----------
+const moodData = {
+  overwhelmed: "That's a lot to carry. A few students have written about this exact feeling — <a href='#stories'>read their stories</a>, or if it's more than you want to sit with alone right now, <a href='#crisis'>here's who you can talk to today</a>.",
+  curious: "Good place to start. <a href='#conditions'>Browse the condition library</a> — everything's written in plain language, no medical jargon required.",
+  alone: "You won't be after this page. <a href='#stories'>These students have felt it too</a> — and if you want a real person, <a href='#resources'>these lines are staffed and free</a>.",
+  worried: "That says a lot about you as a friend. <a href='#resources'>Here's how to point them toward help</a>, and <a href='#conditions'>here's info to understand what they might be going through</a>."
+};
+const moodRow = document.getElementById('moodRow');
+const moodResult = document.getElementById('moodResult');
+moodRow.addEventListener('click', (e) => {
+  const btn = e.target.closest('.mood-btn');
+  if(!btn) return;
+  [...moodRow.children].forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  moodResult.innerHTML = moodData[btn.dataset.mood];
+  moodResult.classList.add('show');
+});
+
+// ---------- Conditions data ----------
+const conditions = [
+  {icon:'brainwave', bg:'var(--blue-pale)', tag:'mental health', name:'Anxiety', line:'That constant feeling of bracing for something bad.',
+   body:"Anxiety is your body's alarm system firing even when there's no real danger — racing thoughts, a tight chest, trouble sleeping, avoiding things that used to feel normal. It's one of the most common things students deal with, and it's very treatable.",
+   nudge:'Worth mentioning to a counselor or doctor, especially if it\'s affecting sleep or school.'},
+  {icon:'raincloud', bg:'#E4EEF4', tag:'mental health', name:'Depression', line:'When flat, tired, or numb becomes the default.',
+   body:"More than just sadness — depression can look like low energy, losing interest in things you used to like, trouble concentrating, or feeling like nothing matters. It doesn't mean something is wrong with you; it's a common, treatable condition.",
+   nudge:'If it\'s lasted more than two weeks, a doctor or counselor conversation is a solid next step.'},
+  {icon:'pinwheel', bg:'#EAF2F7', tag:'mental health', name:'ADHD', line:'When focus feels impossible to control, not just hard.',
+   body:"ADHD affects how the brain manages attention, time, and impulses — it can look like zoning out mid-class, losing track of assignments, or feeling restless when you're expected to sit still. It's not about effort or intelligence.",
+   nudge:'A school evaluation or pediatrician visit can open up real accommodations.'},
+  {icon:'bowlheart', bg:'#F4EAE8', tag:'physical & mental', name:'Eating disorders', line:'When food, weight, or control starts running the show.',
+   body:"These involve a difficult relationship with eating, exercise, or body image that starts affecting daily life and physical health. They show up in all body types and genders, and often hide behind 'just being healthy.'",
+   nudge:'The Alliance helpline below is staffed by specialists who won\'t judge — reaching out early makes a real difference.'},
+  {icon:'lungs', bg:'var(--blue-pale)', tag:'physical', name:'Asthma', line:'When breathing takes conscious effort.',
+   body:"Asthma narrows the airways, causing wheezing, coughing, or a tight chest — often triggered by exercise, allergens, or stress. With the right inhaler plan, most students manage it without it limiting much at all.",
+   nudge:'Keep a rescue inhaler accessible at school and know your personal triggers.'},
+  {icon:'droplet', bg:'#E4EEF4', tag:'physical', name:'Type 1 diabetes', line:'When your body needs help managing blood sugar.',
+   body:"Type 1 diabetes means the body doesn't produce insulin, so blood sugar has to be managed manually through monitoring, insulin, and food timing. It's a full-time job, but it doesn't have to define you.",
+   nudge:'A 504 plan can protect your ability to manage this during the school day.'},
+  {icon:'bolt', bg:'#F6EFE3', tag:'physical', name:'Migraine', line:'Not just a bad headache.',
+   body:"Migraines are intense, often one-sided headaches that can come with nausea, light sensitivity, or visual changes. Stress, sleep, and screens are common triggers for students specifically.",
+   nudge:'Tracking triggers in a notes app can help a doctor find a pattern.'},
+  {icon:'moonzzz', bg:'#EAF2F7', tag:'mental health', name:'Sleep struggles', line:'When your schedule and your brain are fighting.',
+   body:"Chronic short or irregular sleep is extremely common in students and affects mood, focus, and even physical health — it's often tangled up with anxiety, screen time, or an early school start.",
+   nudge:'If it\'s been weeks of poor sleep, it\'s worth raising with a doctor, not just powering through.'},
+  {icon:'bandaid', bg:'#F4E9E8', tag:'mental health', name:'Self-harm', line:'When emotional pain looks for a physical outlet.',
+   body:"Some students turn to self-harm as a way to cope with overwhelming emotions. It's more common than people think, and it's not about attention — it's about needing a better way to cope, which is absolutely findable with support.",
+   nudge:'Please talk to a counselor, doctor, or call 988 — this is very treatable with the right support in place.'},
+  {icon:'sparkbrain', bg:'var(--blue-pale)', tag:'physical', name:'Epilepsy', line:'When the brain\'s electrical signals misfire.',
+   body:"Epilepsy causes seizures that range from brief lapses in awareness to full convulsions. Most people with epilepsy manage it well with medication and lead completely typical lives.",
+   nudge:'Classmates and teachers knowing basic seizure first aid can make school safer for everyone.'},
+];
+
+const condGrid = document.getElementById('condGrid');
+conditions.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'cond-card reveal';
+  card.innerHTML = `
+    <div class="cond-top">
+      ${iconHTML(c.icon, c.bg)}
+      <div class="cond-plus">+</div>
+    </div>
+    <div class="tag">${c.tag}</div>
+    <h4>${c.name}</h4>
+    <div class="oneline">${c.line}</div>
+    <div class="cond-body"><div class="cond-body-inner"><strong>What it can feel like:</strong> ${c.body}<div class="nudge">${c.nudge}</div></div></div>
+  `;
+  card.addEventListener('click', () => card.classList.toggle('open'));
+  condGrid.appendChild(card);
+});
+
+// ---------- Resource card icons ----------
+document.getElementById('icon-crisis').innerHTML = icons.chat.replace('icon-svg', 'icon-svg') + ' If things feel urgent';
+document.getElementById('icon-eating').innerHTML = icons.bowlheart + ' Eating &amp; body image';
+document.getElementById('icon-school').innerHTML = icons.book + ' At school';
+document.getElementById('icon-talk').innerHTML = icons.stethoscope + ' Telling an adult';
+
+// ---------- Stories data ----------
+const stories = [
+  {name:'Maya, 16 (composite)', tag:'anxiety', avatar:'#F2A6A0', text:"I used to think everyone else had it figured out and I was the only one panicking before every test. Turns out half my group chat felt the same — we just never said it out loud."},
+  {name:'Devon, 17 (composite)', tag:'adhd', avatar:'#E8A33D', text:"Getting evaluated felt scary, like admitting something was wrong with me. Instead it explained a decade of 'why can't you just focus' — and got me extended time that actually matched how my brain works."},
+  {name:'Priya, 15 (composite)', tag:'diabetes', avatar:'#6FA9C7', text:"For a while I hid my pump under my sleeve because I didn't want questions. Now I just tell people it's basically a tiny robot pancreas. Way less exhausting than pretending."},
+  {name:'Jordan, 16 (composite)', tag:'depression', avatar:'#3E6E91', text:"The hardest part wasn't feeling bad, it was not knowing that 'flat and tired all the time' had a name and wasn't just my personality. Naming it was the first step toward it getting better."},
+  {name:'Sam, 17 (composite)', tag:'eating', avatar:'#C97F1F', text:"I told myself I was just 'being healthy' for way too long. The call to a helpline was five minutes of being terrified and then genuinely the most relief I'd felt in months."},
+  {name:'Ana, 16 (composite)', tag:'anxiety', avatar:'#3E7C99', text:"My friend noticed I'd stopped eating lunch with everyone and just... asked. Didn't make it weird, just asked. That one conversation is the reason I finally told a counselor."},
+];
+const tags = ['all', ...new Set(stories.map(s=>s.tag))];
+const storyFilters = document.getElementById('storyFilters');
+const storyGrid = document.getElementById('storyGrid');
+
+function renderStories(filter){
+  storyGrid.innerHTML = '';
+  stories.filter(s => filter==='all' || s.tag===filter).forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'story-card reveal in';
+    card.innerHTML = `
+      <div class="story-quote-mark">"</div>
+      <div class="story-text">${s.text}</div>
+      <div class="story-meta">
+        <div class="story-avatar" style="background:${s.avatar}"></div>
+        <div>
+          <div class="story-name">${s.name}</div>
+          <div class="story-tag">${s.tag}</div>
+        </div>
+      </div>
+    `;
+    storyGrid.appendChild(card);
+  });
+}
+tags.forEach(t => {
+  const b = document.createElement('button');
+  b.className = 'filter-btn' + (t==='all' ? ' active' : '');
+  b.textContent = t === 'all' ? 'All stories' : t.charAt(0).toUpperCase()+t.slice(1);
+  b.addEventListener('click', () => {
+    [...storyFilters.children].forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    renderStories(t);
+  });
+  storyFilters.appendChild(b);
+});
+renderStories('all');
+
+// ---------- Scroll reveal ----------
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+}, {threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
